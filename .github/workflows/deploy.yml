@@ -1,0 +1,27 @@
+name: Deploy
+# Deploys are manual on purpose: merging to main does not ship anything.
+# Each deploy tags the Worker version with the commit SHA so Ditto can tell
+# which commit is live.
+on:
+  workflow_dispatch:
+concurrency: deploy-production
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_HIDE_BANNER: "true"
+        run: |
+          uv sync
+          uv run pywrangler deploy \
+            --tag "${GITHUB_SHA}" \
+            --message "GitHub Actions deploy of ${GITHUB_SHA} from ${GITHUB_REF_NAME}"
