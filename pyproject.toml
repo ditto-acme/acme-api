@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Acme Corp orders API (demo app for Ditto)"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi==0.168.1",
-    "starlette==1.10.0",
+    "fastapi==0.115.0",
+    "starlette==0.38.6",
 ]
 
 [dependency-groups]
